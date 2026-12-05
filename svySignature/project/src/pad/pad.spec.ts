@@ -4,10 +4,10 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { ServoyPublicTestingModule } from '@servoy/public';
 
 import { Pad } from './pad';
-import SignaturePad from './lib/signature_pad';
+import SignaturePad from 'signature_pad';
 
 // ---------------------------------------------------------------------------
-// Pad wraps the vendored signature_pad library (lib/signature_pad.ts) around the canvas
+// Pad wraps the signature_pad library (npm, v5) around the canvas
 // in its own view. jsdom has no canvas implementation, so getContext() is replaced by a
 // fake 2d context; the library itself runs for real, its drawing calls go to the fake.
 // ---------------------------------------------------------------------------
@@ -32,7 +32,7 @@ describe('Pad', () => {
         await fixture.whenStable();
     }
 
-    // the vendored library is // @ts-nocheck, so its instance is typed loosely here
+    // typed loosely: the tests also read the private canvas and spy on internals
     const pad = () => (component as any)._signaturePad as any;
     const canvas = () => component.getNativeElement().querySelector('canvas') as HTMLCanvasElement;
 

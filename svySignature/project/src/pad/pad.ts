@@ -1,7 +1,7 @@
 import { Component, SimpleChanges, ChangeDetectionStrategy, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ServoyBaseComponent } from '@servoy/public';
-import SignaturePad from './lib/signature_pad';
+import SignaturePad from 'signature_pad';
 
 @Component({
     selector: 'svysignature-pad',

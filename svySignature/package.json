@@ -8,7 +8,7 @@
     "build_debug": "ng build --watch",
     "make_release": "ng build --configuration production && node scripts/build.js",
     "test": "ng test --no-watch",
-    "test:coverage": "ng test --no-watch --coverage --coverage-include \"project/src/**/*.ts\" --coverage-exclude \"**/*.spec.ts\" --coverage-exclude \"**/*.d.ts\" --coverage-exclude \"**/lib/**\" --coverage-exclude \"**/public-api.ts\"",
+    "test:coverage": "ng test --no-watch --coverage --coverage-include \"project/src/**/*.ts\" --coverage-exclude \"**/*.spec.ts\" --coverage-exclude \"**/*.d.ts\" --coverage-exclude \"**/public-api.ts\"",
     "coverage:summary": "node scripts/coverage-summary.js",
     "test:watch": "ng test",
     "lint": "ng lint"
