@@ -1,9 +1,11 @@
 {
   "name": "svysignature",
-  "version": "2026.9.1",
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
+  "version": "2026.9.1-pre",
   "dependencies": {
-    "signature_pad": "^5.1.4",
-    "tslib": "*"
+    "signature_pad": "^5.1.4"
   },
   "license": "MIT",
   "repository": {

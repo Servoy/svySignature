@@ -1,0 +1,9 @@
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true
+minimumReleaseAgeExclude:
+  - '@es-joy/jsdoccomment@1.2.5'
+  - '@types/google.maps@3.67.1'
+  - eslint-plugin-jsdoc@65.7.2
