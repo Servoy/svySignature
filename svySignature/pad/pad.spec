@@ -17,6 +17,8 @@
 
 	"model": 
 	{
+		"visible" : {"type":"visible", "default":true},
+		"enabled" : {"type":"enabled", "default":true, "blockingOn":false, "for":["onBegin", "onEnd"]},
 		"styleClass": 
 		{
 			"type": "styleclass",
