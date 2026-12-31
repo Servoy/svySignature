@@ -61,8 +61,8 @@ angular.module('svysignaturePad', ['servoy']).directive('svysignaturePad', funct
 				 * onBegin : (function) Callback when stroke begin.
 				 * onEnd : (function) Callback when stroke end.
 				 */
-				$scope.api.init = function() {
-					var options = {
+				function getPadOptions() {
+					return {
 						dotSize : $scope.model.dotSize,
 						minWidth : $scope.model.minWidth,
 						maxWidth : $scope.model.maxWidth,
@@ -71,14 +71,14 @@ angular.module('svysignaturePad', ['servoy']).directive('svysignaturePad', funct
 						backgroundColor : $scope.model.backgroundColor,
 						penColor : $scope.model.penColor,
 						velocityFilterWeight : $scope.model.velocityFilterWeight
-					}					
-					
-					var element = document.getElementById($scope.model.svyMarkupId + '-wrapper');
-					var canvas = document.getElementById($scope.model.svyMarkupId);
-					
-					 if ($scope.signaturePad) {
-						 $scope.signaturePad.off(); 
-					 }
+					};
+				}
+
+				var canvas = $element[0].querySelector('canvas');
+				var canvasRatio;
+				$scope.api.init = function() {
+					var options = getPadOptions();
+					if ($scope.signaturePad) $scope.signaturePad.off();
 
 					//add onBegin/onEnd Handlers
 					if ($scope.handlers.onBegin) {
@@ -88,28 +88,46 @@ angular.module('svysignaturePad', ['servoy']).directive('svysignaturePad', funct
 						options.onEnd = $scope.handlers.onEnd
 					}
 					$scope.signaturePad = new SignaturePad(canvas, options);
-
-					function resizeCanvas() {
-						var data = $scope.signaturePad.toData()
-						var ratio = Math.max(window.devicePixelRatio || 1, 1);
-						canvas.width = canvas.offsetWidth * ratio;
-						canvas.height = canvas.offsetHeight * ratio;
-						canvas.getContext("2d").scale(ratio, ratio);
-						$scope.signaturePad.clear(); // otherwise isEmpty() might return incorrect value
-						$scope.signaturePad.fromData(data);
-					}
-
-					window.addEventListener("resize", resizeCanvas);
+					if ($scope.model.enabled === false) $scope.signaturePad.off();
 					resizeCanvas();
-
 				};
-				
-				setTimeout($scope.api.init, 500);
-				
-				//if the options are updated redraw the chart
-				$scope.$watchCollection('model', function(newValue, oldValue) {
-						$scope.api.init();
-					});
+
+				function resizeCanvas() {
+					if (!$scope.signaturePad || $scope.model.visible === false) return;
+					var ratio = Math.max(window.devicePixelRatio || 1, 1);
+					var width = Math.floor(canvas.offsetWidth * ratio);
+					var height = Math.floor(canvas.offsetHeight * ratio);
+					if (!width || !height || (canvasRatio === ratio && canvas.width === width && canvas.height === height)) return;
+					var data = $scope.signaturePad.toData();
+					canvasRatio = ratio;
+					canvas.width = width;
+					canvas.height = height;
+					canvas.getContext("2d").scale(ratio, ratio);
+					$scope.signaturePad.fromData(data);
+				}
+
+				// Changing interactivity should leave the drawing and canvas intact.
+				$scope.$watchCollection(getPadOptions, $scope.api.init);
+				$scope.$watch('model.enabled', function(enabled, previous) {
+					if (!$scope.signaturePad || enabled === previous) return;
+					if (enabled === false) $scope.signaturePad.off();
+					else $scope.signaturePad.on();
+				});
+
+				// Measure after layout, including when ng-show reveals a hidden pad.
+				var resizeTimer = setTimeout(resizeCanvas, 500);
+				window.addEventListener('resize', resizeCanvas);
+				$scope.$watch('model.visible', function(visible, previous) {
+					if (previous === false && visible !== false) {
+						clearTimeout(resizeTimer);
+						resizeTimer = setTimeout(resizeCanvas, 0);
+					}
+				});
+				$scope.$on('$destroy', function() {
+					clearTimeout(resizeTimer);
+					window.removeEventListener('resize', resizeCanvas);
+					if ($scope.signaturePad) $scope.signaturePad.off();
+				});
 			},
 			templateUrl: 'svysignature/pad/pad.html'
 		};
