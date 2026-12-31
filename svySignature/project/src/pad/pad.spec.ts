@@ -36,9 +36,15 @@ describe('Pad', () => {
     const pad = () => (component as any)._signaturePad as any;
     const canvas = () => component.getNativeElement().querySelector('canvas') as HTMLCanvasElement;
 
+    function drawDot() {
+        canvas().dispatchEvent(new PointerEvent('pointerdown', { buttons: 1, pointerId: 1 }));
+        window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1 }));
+    }
+
     beforeEach(async () => {
         originalGetContext = HTMLCanvasElement.prototype.getContext;
         context = { scale: vi.fn(), fillStyle: null, fillRect: vi.fn(), clearRect: vi.fn(), drawImage: vi.fn() };
+        Object.assign(context, { beginPath: vi.fn(), moveTo: vi.fn(), arc: vi.fn(), closePath: vi.fn(), fill: vi.fn() });
         HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue(context) as any;
 
         await TestBed.configureTestingModule({
@@ -111,6 +117,36 @@ describe('Pad', () => {
         expect(off).toHaveBeenCalled();
         expect(pad()).not.toBe(first);
         expect((pad() as any).penColor).toBe('red');
+    });
+
+    it('blocks drawing when initially disabled and after changing options', async () => {
+        const onBegin = vi.fn();
+        await create({ enabled: false, onBegin });
+        drawDot();
+        expect(pad().isEmpty()).toBe(true);
+
+        fixture.componentRef.setInput('penColor', 'red');
+        fixture.detectChanges();
+        drawDot();
+        expect(pad().isEmpty()).toBe(true);
+        expect(onBegin).not.toHaveBeenCalled();
+    });
+
+    it('keeps existing strokes when disabling and re-enabling drawing', async () => {
+        await create();
+        drawDot();
+        expect(pad().toData()).toHaveLength(1);
+        const stroke = pad().toData()[0];
+
+        fixture.componentRef.setInput('enabled', false);
+        fixture.detectChanges();
+        drawDot();
+        expect(pad().toData()).toEqual([stroke]);
+
+        fixture.componentRef.setInput('enabled', true);
+        fixture.detectChanges();
+        drawDot();
+        expect(pad().toData()).toHaveLength(2);
     });
 
     it('registers onBegin and onEnd as stroke listeners', async () => {

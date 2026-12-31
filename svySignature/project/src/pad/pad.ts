@@ -12,6 +12,7 @@ import SignaturePad from 'signature_pad';
 })
 export class Pad extends ServoyBaseComponent<HTMLDivElement> {
 
+    readonly enabled = input<boolean>(true);
     readonly styleClass = input<string>(undefined as any);
     readonly dotSize = input<number>(undefined as any);
     readonly minWidth = input<number>(undefined as any);
@@ -51,6 +52,12 @@ export class Pad extends ServoyBaseComponent<HTMLDivElement> {
 
     svyOnChanges(changes: SimpleChanges) {
         super.svyOnChanges(changes);
+        // Recreating the pad would clear the signature when locking it for display.
+        if (this._signaturePad && changes['enabled'] && Object.keys(changes).length === 1) {
+            if (this.enabled() === false) this._signaturePad.off();
+            else this._signaturePad.on();
+            return;
+        }
         this.createSignaturePad();
     }
 
@@ -81,6 +88,7 @@ export class Pad extends ServoyBaseComponent<HTMLDivElement> {
 
         this._signaturePad?.off();
         this._signaturePad = new SignaturePad(this._canvas, this._options);
+        if (this.enabled() === false) this._signaturePad.off();
 
         const onBegin = this.onBegin();
         if (onBegin) this._signaturePad.addEventListener('beginStroke', onBegin);
